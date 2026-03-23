@@ -1,0 +1,39 @@
+name: Deploy Theme To Nuvemshop
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "theme/**"
+      - ".github/workflows/deploy-theme.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_PORT: ${{ secrets.FTP_PORT }}
+      FTP_BASE_PATH: ${{ secrets.FTP_BASE_PATH }}
+    steps:
+      - name: Validate required secrets
+        run: |
+          test -n "$FTP_HOST"
+          test -n "$FTP_USER"
+          test -n "$FTP_PASSWORD"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install lftp
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Upload theme directory
+        run: |
+          REMOTE_PATH="${FTP_BASE_PATH:-/}"
+          REMOTE_PORT="${FTP_PORT:-21}"
+          lftp -u "$FTP_USER","$FTP_PASSWORD" -p "$REMOTE_PORT" -e "set ftp:ssl-force true; set ssl:verify-certificate no; set ftp:passive-mode true; set net:max-retries 2; set net:timeout 30; mirror -R --verbose --only-newer ./theme ${REMOTE_PATH}; quit" "$FTP_HOST"

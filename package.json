@@ -1,0 +1,18 @@
+{
+  "name": "base-theme-master",
+  "private": true,
+  "version": "1.0.0",
+  "description": "v1.14.0",
+  "main": "index.js",
+  "scripts": {
+    "check": "tiendanube check",
+    "download": "tiendanube download",
+    "watch": "tiendanube watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "tiendanubecli": "^1.3.0"
+  }
+}
